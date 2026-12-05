@@ -7,7 +7,6 @@ use dioxus::prelude::*;
 #[component]
 pub fn Messages() -> Element {
     let channel_state = use_context::<TextChannelState>();
-    let open_emoji_modal = use_signal(|| true);
 
     let padding_bottom = 36 * channel_state.outbox_messages.read().len() + 24;
     let messages = channel_state.messages.read();
@@ -35,7 +34,7 @@ pub fn Messages() -> Element {
                 class: "flex flex-col pt-4 w-full relative",
                 style: "padding-bottom: {padding_bottom}px;",
                 {rendered_messages}
-                EmojiModal { open: open_emoji_modal }
+                EmojiModal {}
             }
         }
     }

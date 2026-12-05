@@ -7,20 +7,10 @@ use crate::{
 };
 
 #[component]
-// pub fn EmojiModal(open: Signal<bool>, x_pos: String, y_pos: String) -> Element {
-// pub fn EmojiModal(on_close: EventHandler<()>) -> Element {
-// pub fn EmojiModal(open: Signal<bool>, display_currently_selected_message: Signal<bool>) -> Element {
-pub fn EmojiModal(open: Signal<bool>) -> Element {
+pub fn EmojiModal() -> Element {
     let mut channel_state = use_context::<TextChannelState>();
     let (x, y) = channel_state.emoji_modal.read().coordinates.clone();
-    // let emoji_list = use_memo(|| {
-    //     Emoji::iter()
-    //         .map(|emoji| {
-    //             rsx! { EmojiElement { emoji: emoji } }
-    //         })
-    //         .collect::<Vec<_>>()
-    // });
-    //
+
     let emoji_list = Emoji::iter().map(|emoji| {
         rsx! { EmojiElement { emoji: emoji } }
     });
@@ -48,78 +38,14 @@ pub fn EmojiModal(open: Signal<bool>) -> Element {
         }
     });
 
-    // spawn(async move {
-    //     let mut eval = document::eval(
-    //         r#"
-    //                 function handler(e) {
-    //                     dioxus.send([e.clientX, e.clientY]);
-    //                 }
-    //                 window.addEventListener('mousedown', handler, true);
-    //                 "#,
-    //     );
-    //     loop {
-    //         match eval.recv::<(f64, f64)>().await {
-    //             Ok((clicked_x, clicked_y)) => {
-    //                 let inside = clicked_x >= x
-    //                     && clicked_x <= x + w
-    //                     && clicked_y >= y
-    //                     && clicked_y <= y + h;
-    //                 if !inside {
-    //                     *channel_state.emoji_modal.write() = EmojiModalState {
-    //                         message_id: String::new(),
-    //                         coordinates: (0.0, 0.0),
-    //                         size: (0.0, 0.0),
-    //                     };
-    //                     break;
-    //                 }
-    //             }
-    //             Err(_) => break,
-    //         }
-    //     }
-    // });
-
     rsx! {
-        // div {
-        //     class: "fixed inset-0 z-40",
-        //     // onclick: move |_| on_close.call(()),
-            // onmounted: move |data| {
-            //     spawn(async move {
-            //         if let Ok(rect) = data.get_client_rect().await {
-            //             menu_rect.set(Some((rect.origin.x, rect.origin.y, rect.size.width, rect.size.height)));
-            //         }
-            //     });
-            // },
-        // }
         div{
             id: "emoji-modal",
-            // INTERACTIONS MENU RECT: Some((856.0000610351563, -32.0, 80.0, 40.0))
-            // class: "z-50 absolute right-0 bottom-10 bg-off-black-100 rounded-lg w-fit min-w-max border-2 border-deep-purple-100",
             class: "z-50 absolute -translate-x-full bg-off-black-100 rounded-lg w-fit min-w-max border-2 border-deep-purple-100",
             class: if x == 0.0 && y == 0.0 {"invisible"},
             style: "left: {x}px; top: {y}px;",
-            onmounted: move |data| {
-                spawn(async move {
-                    if let Ok(rect) = data.get_client_rect().await {
-                        println!("
-                            *
-                            *
-                            *
-                            *
-                            *
-                            WIDTH: {:?}, HEIGHT: {:?}
-                            *
-                            *
-                            *
-                            *
-                            *
-                            *", rect.size.width, rect.size.height);
-                        // menu_rect.set(Some((rect.origin.x, rect.origin.y, rect.size.width, rect.size.height)));
-                    }
-                });
-            },
             div{
                 class: "inline-grid gap-1 grid-cols-8 place-items-center text-3xl p-0.5 h-96 max-w-full overflow-y-auto overflow-x-hidden no-scrollbar",
-                // {read_list.iter()}
                 {emoji_list}
             }
         }
