@@ -345,14 +345,29 @@ impl XmtpHandler {
         message_id: &str,
         emoji: &str,
         action: ReactionAction,
-    ) {
+    ) -> Result<String, String> {
         // let user_inbox_id = USER.peek().inbox_id.clone();
         // self.apply_reaction(message_id, &user_inbox_id, emoji, action);
-        // let convo = self
-        //     .client
-        //     .conversation(id)
-        //     .expect("failed to get convo")
-        //     .expect("convo doesnt exist with id");
+        let convo = self
+            .client
+            .conversation(id)
+            .expect("failed to get convo")
+            .expect("convo doesnt exist with id");
+        let message_id = convo
+            .send_reaction_optimistic(message_id, emoji, action)
+            .expect("failed to send???");
+        convo.publish_messages().expect("failed to publish message");
+        println!(
+            "MESSAGE ID OF SENT REACTION? *
+            *
+            *
+            {:?}
+            *
+            *
+            *",
+            message_id
+        );
+        Ok(message_id)
         // println!("Sending Reaction!");
         // let e = emoji.to_string();
         // let msg_id = message_id.to_string();

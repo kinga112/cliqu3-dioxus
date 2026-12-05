@@ -9,21 +9,31 @@ use crate::{
         },
     },
     modules::xmtp::xmtp::Msg,
+    state::data_types::server::TextChannelState,
 };
 
 #[component]
 pub fn Message(message: Msg, previous_message_timestamp: Option<i64>) -> Element {
-    use_context_provider(|| message.clone());
-    // display_currently_selected_message is passed to interactions and emoji modal
-    // to continue to display the selected message when the emoji modal is open
-    let display_currently_selected_message = use_signal(|| false);
+    use_context_provider(|| message.id.clone());
+    let channel_state = use_context::<TextChannelState>();
+    // highlight_currently_selected_message is passed to interactions
+    // to continue to highlight the selected message when the emoji modal is open
+    let mut highlight_currently_selected_message = false;
+    if channel_state.emoji_modal.read().message_id == message.id {
+        highlight_currently_selected_message = true;
+    }
 
     let mut within_five = false;
-    if previous_message_timestamp.is_some() {
-        if message.timestamp - previous_message_timestamp.unwrap() <= 300_000_000_000 {
+    if let Some(timestamp) = previous_message_timestamp {
+        if message.timestamp - timestamp <= 300_000_000_000 {
             within_five = true;
         }
     }
+    // if previous_message_timestamp.is_some() {
+    //     if message.timestamp - previous_message_timestamp.unwrap() <= 300_000_000_000 {
+    //         within_five = true;
+    //     }
+    // }
 
     let content = match message.content.clone() {
         Content::Text(text) => {
@@ -109,9 +119,9 @@ pub fn Message(message: Msg, previous_message_timestamp: Option<i64>) -> Element
     rsx! {
         div {
             class: "flex-col w-full place-items-start relative p-1 gap-2 group rounded text-wrap break-words whitespace-pre-wrap",
-            class: if *display_currently_selected_message.read(){"bg-off-black-300"} else {"hover:bg-off-black-300"},
+            class: if highlight_currently_selected_message {"bg-off-black-300"} else {"hover:bg-off-black-300"},
             {content}
-            Interactions{display_currently_selected_message}
+            Interactions{highlight_currently_selected_message}
         }
     }
 }

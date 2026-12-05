@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 use std::collections::HashMap;
+use xmtp::content::Reaction;
 
 use crate::{
     modules::{
@@ -26,6 +27,11 @@ pub struct OutboxMessageType {
     pub tmp_id: String,
     pub message_id: String,
     pub message_text: String,
+}
+
+pub struct EmojiModalState {
+    pub message_id: String,
+    pub coordinates: (f64, f64),
 }
 
 #[derive(PartialEq, Clone, Copy)]
@@ -58,6 +64,9 @@ pub struct TextChannelState {
     pub messages: Signal<Vec<Msg>>,
     pub members: Signal<HashMap<String, MemberProfile>>,
     pub outbox_messages: Signal<Vec<OutboxMessageType>>,
+    pub outbox_reactions: Signal<HashMap<String, Vec<Reaction>>>,
+    // pub emoji_modal_coordinates: Signal<(f64, f64)>,
+    pub emoji_modal: Signal<EmojiModalState>,
     pub reply: Signal<Option<ReplyState>>,
 }
 
@@ -72,6 +81,11 @@ impl Default for TextChannelState {
             messages: Signal::new(Vec::new()),
             members: Signal::new(HashMap::new()),
             outbox_messages: Signal::new(Vec::new()),
+            outbox_reactions: Signal::new(HashMap::new()),
+            emoji_modal: Signal::new(EmojiModalState {
+                message_id: String::new(),
+                coordinates: (0.0, 0.0),
+            }),
             reply: Signal::new(None),
         }
     }

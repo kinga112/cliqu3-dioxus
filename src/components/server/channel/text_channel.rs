@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::{
-    components::server::channel::{BottomBar, MembersList, Messages},
+    components::server::channel::{BottomBar, MembersList, Messages, emojis::EmojiModal},
     state::data_types::server::TextChannelState,
 };
 
@@ -12,7 +12,7 @@ pub fn TextChannel() -> Element {
     let channel_state = use_context::<TextChannelState>();
 
     let mut show_users = use_signal(|| true);
-
+    // let open_emoji_modal = use_signal(|| true);
     rsx! {
         div {
             class: "flex flex-col h-screen w-full bg-off-black-500",
@@ -43,6 +43,7 @@ pub fn TextChannel() -> Element {
                     MembersList{}
                 }
             }
+            // EmojiModal { open: open_emoji_modal }
         }
     }
 }

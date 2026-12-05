@@ -3,7 +3,10 @@ use std::rc::Rc;
 use crate::{
     components::server::channel::OutboxBanner,
     modules::xmtp::xmtp::XMTP_STATE,
-    state::data_types::server::{OutboxMessageType, TextChannelState},
+    state::{
+        app_state::AppState,
+        data_types::server::{OutboxMessageType, TextChannelState},
+    },
 };
 use dioxus::prelude::*;
 use uuid::Uuid;
@@ -15,6 +18,7 @@ const CLOSE: Asset = asset!("/assets/icons/close.svg");
 
 #[component]
 pub fn BottomBar(id: String) -> Element {
+    let app_state = use_context::<AppState>();
     let mut channel_state = use_context::<TextChannelState>();
     let mut text_input = use_signal(|| String::new());
     let mut input_ref = use_signal(|| None::<Rc<MountedData>>);
@@ -55,8 +59,10 @@ pub fn BottomBar(id: String) -> Element {
                         },
                         // refocus whenever focus is lost
                         onblur: move |_| async move {
-                            if let Some(data) = input_ref() {
-                                let _ = data.set_focus(true).await;
+                            if !*app_state.modal_is_open.read(){
+                                if let Some(data) = input_ref() {
+                                    let _ = data.set_focus(true).await;
+                                }
                             }
                         },
                         class: "z-0 w-full bg-off-black-600 rounded-lg px-2 py-4 focus:outline-none pr-56 resize-none",
@@ -125,7 +131,7 @@ pub fn BottomBar(id: String) -> Element {
 async fn send_message(id: String, mut text_input: Signal<String>) {
     let mut channel_state = use_context::<TextChannelState>();
     let text = text_input.read().clone();
-    if text == "".to_string() {
+    if text.is_empty() {
         return;
     }
     let tmp_id = Uuid::new_v4().to_string();

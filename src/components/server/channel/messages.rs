@@ -1,13 +1,14 @@
 use crate::{
-    components::server::channel::message::Message, state::data_types::server::TextChannelState,
+    components::server::channel::{emojis::EmojiModal, message::Message},
+    state::data_types::server::TextChannelState,
 };
 use dioxus::prelude::*;
 
 #[component]
 pub fn Messages() -> Element {
-    // use_context_provider(|| Signal::new(None::<String>));
     let channel_state = use_context::<TextChannelState>();
-    // let fake_signal = use_signal(|| true);
+    let open_emoji_modal = use_signal(|| true);
+
     let padding_bottom = 36 * channel_state.outbox_messages.read().len() + 24;
     let messages = channel_state.messages.read();
     let rendered_messages = messages.iter().enumerate().map(|(i, msg)| {
@@ -30,9 +31,11 @@ pub fn Messages() -> Element {
         div {
             class: "flex flex-col-reverse w-full h-full overflow-y-auto overflow-x-hidden px-5",
             div {
-                class: "flex flex-col pt-4 w-full ",
+                id: "messages-content",
+                class: "flex flex-col pt-4 w-full relative",
                 style: "padding-bottom: {padding_bottom}px;",
                 {rendered_messages}
+                EmojiModal { open: open_emoji_modal }
             }
         }
     }

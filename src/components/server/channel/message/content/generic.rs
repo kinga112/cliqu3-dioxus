@@ -10,7 +10,12 @@ use crate::{
 #[component]
 pub fn GenericContent(children: Element) -> Element {
     let channel_state = use_context::<TextChannelState>();
-    let message = use_context::<Msg>();
+    // let message = use_context::<Msg>();
+    let message_id = use_context::<String>();
+    let messages = channel_state.messages.read();
+    let Some(message) = messages.iter().find(|message| message.id == message_id) else {
+        return rsx! {};
+    };
 
     let date = DateTime::from_timestamp_nanos(message.timestamp);
     let local: DateTime<Local> = DateTime::from(date);
@@ -52,7 +57,6 @@ pub fn GenericContent(children: Element) -> Element {
                 }
                 {children}
                 Reactions{}
-                // Interactions{}
             }
         }
     }
@@ -62,7 +66,13 @@ pub fn GenericContent(children: Element) -> Element {
 /// user profile or display name
 #[component]
 pub fn GenericShortContent(children: Element) -> Element {
-    let message = use_context::<Msg>();
+    // let message = use_context::<Msg>();
+    let channel_state = use_context::<TextChannelState>();
+    let message_id = use_context::<String>();
+    let messages = channel_state.messages.read();
+    let Some(message) = messages.iter().find(|message| message.id == message_id) else {
+        return rsx! {};
+    };
 
     let date = DateTime::from_timestamp_nanos(message.timestamp);
     let local: DateTime<Local> = DateTime::from(date);
@@ -82,7 +92,6 @@ pub fn GenericShortContent(children: Element) -> Element {
                 class: "flex flex-col w-full",
                 {children}
                 Reactions{}
-                // Interactions{}
             }
         }
     }

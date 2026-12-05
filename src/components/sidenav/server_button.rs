@@ -15,8 +15,8 @@ use dioxus::{html::script::text, prelude::*};
 pub fn ServerButton(metadata: ServerMetadata) -> Element {
     let app_state = use_context::<AppState>();
     let server_state = use_context::<ServerState>();
-    let channel_state = use_context::<TextChannelState>();
-    // default style
+
+    // hidden style when not active
     let mut active = "h-2 w-0 invisible group-hover:h-5 group-hover:w-3 group-hover:visible";
     if metadata.id == server_state.metadata.read().id
         && matches!(*app_state.current_screen.read(), Screen::Server)
@@ -24,26 +24,6 @@ pub fn ServerButton(metadata: ServerMetadata) -> Element {
         // active server style
         active = "h-10 w-3";
     }
-    // match server_state.metadata.read().clone() {
-    //     Some(server_metadata) => {
-    //         if metadata.id == server_metadata.id
-    //             && matches!(*state.current_screen.read(), Screen::Server)
-    //         {
-    //             // active server style
-    //             active = "h-10 w-3";
-    //         }
-    //     }
-    // None => {}
-    // Some(server) => {
-    //     if metadata.id == server.metadata.id
-    //         && matches!(*state.current_screen.read(), Screen::Server)
-    //     {
-    //         // active server style
-    //         active = "h-10 w-3";
-    //     }
-    // }
-    // None => {}
-    // }
 
     rsx! {
         div {
@@ -56,7 +36,7 @@ pub fn ServerButton(metadata: ServerMetadata) -> Element {
                 button {
                     class: "flex flex-col w-12 h-12 bg-deep-purple-300 rounded-xl justify-center place-items-center duration-200 hover:scale-105 ml-4 shrink-0 overflow-hidden select-none",
                     onclick: move |_| select_server(metadata.clone()),
-                    if &metadata.pic == "" {
+                    if metadata.pic.is_empty() {
                         "{metadata.name}"
                     } else {
                         img {
@@ -75,27 +55,12 @@ async fn select_server(metadata: ServerMetadata) {
     let mut server_state = use_context::<ServerState>();
     let mut channel_state = use_context::<TextChannelState>();
     println!("Server Button Click");
-    // if CURRENT_SERVER.read().is_some() && *state.current_screen.read() == Screen::Server {
-    //     if CURRENT_SERVER.read().as_ref().unwrap().metadata.id == metadata.id {
-    //         println!("Not changing server.. same server!");
-    //         return;
-    //     }
-    // }
     if *app_state.current_screen.read() == Screen::Server
         && server_state.metadata.read().id == metadata.id
     {
         println!("Not changing server.. same server!");
         return;
     }
-    // let address = ADDRESS.read().clone().unwrap();
-    // let app_state = APP_STATE.lock().await;
-
-    // let db_arc = app_state
-    //     .db
-    //     .as_ref()
-    //     .expect("Database no initialized")
-    //     .clone();
-    // let db = db_arc.lock().await;
     let db = DB
         .read()
         .expect("failed to read DB")
@@ -121,6 +86,6 @@ async fn select_server(metadata: ServerMetadata) {
     *channel_state.metadata.write() = text_channel.metadata.clone();
     *server_state.text_channels.write() = server.text_channels.clone();
     *server_state.voice_channels.write() = server.voice_channels.clone();
-    *app_state.current_screen.write() = Screen::Server;
     *server_state.metadata.write() = server.metadata;
+    *app_state.current_screen.write() = Screen::Server;
 }

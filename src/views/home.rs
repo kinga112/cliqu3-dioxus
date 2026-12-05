@@ -1,24 +1,23 @@
 use dioxus::prelude::*;
-use dioxus_desktop::tao::event::{Event, WindowEvent};
-use dioxus_desktop::{use_window, use_wry_event_handler};
-use serde::{Deserialize, Serialize};
+use dioxus_desktop::{
+    tao::event::{Event, WindowEvent},
+    use_window, use_wry_event_handler,
+};
 use std::time::Duration;
 use tokio::{sync::mpsc::UnboundedReceiver, time::Instant};
 use tokio_util::sync::CancellationToken;
 use xmtp::MessageEvent;
 
-use crate::state::app_state::Screen;
-use crate::state::data_types::server::{ServerState, TextChannelState};
-use crate::state::saved_state::{SavedAppState, UserConfig};
 use crate::{
     components::{dms::DirectMessages, server::Server, settings::Settings, sidenav::SideNav},
-    modules::{
-        docs::db::DB,
-        xmtp::{utilities, xmtp::XMTP_STATE},
+    modules::xmtp::{utilities, xmtp::XMTP_STATE},
+    state::{
+        app_state::AppState,
+        app_state::Screen,
+        data_types::server::{ServerState, TextChannelState},
+        saved_state::SAVED_STATE_HANDLER,
+        saved_state::{SavedAppState, UserConfig},
     },
-    smart_contract::interact::fetch_profiles,
-    state::{app_state::AppState, saved_state::SAVED_STATE_HANDLER},
-    // states::global_states::Screen,
 };
 
 /// The Home page components displays screen based by Screen enum by AppState signal
@@ -36,21 +35,6 @@ pub fn Home() -> Element {
             ..
         } = event
         {
-            println!(
-                "
-                *
-                *
-                *
-                *
-                *
-                CLOSE EVENT???
-                *
-                *
-                *
-                *
-                *
-                "
-            );
             let saved_state_handler = SAVED_STATE_HANDLER
                 .read()
                 .expect("failed 1")
@@ -64,22 +48,9 @@ pub fn Home() -> Element {
                 video: user.video,
                 silence: user.silence,
             };
-            let last_screen;
-            match *app_state.current_screen.peek() {
-                Screen::Server => {
-                    last_screen = Screen::Server;
-                }
-                Screen::DirectMessages => {
-                    last_screen = Screen::DirectMessages;
-                }
-                Screen::Settings => {
-                    last_screen = Screen::Settings;
-                }
-            }
-
             let state = SavedAppState {
                 user_config: config,
-                last_screen: last_screen,
+                last_screen: app_state.current_screen.peek().clone(),
                 last_server: server_state.metadata.peek().id.clone(),
                 last_text_channel: channel_state.metadata.peek().id.clone(),
             };
@@ -139,7 +110,6 @@ pub fn Home() -> Element {
                     Screen::Settings => rsx! { Settings{} },
                 }
             }
-            // CreateServerModal{}
         }
     }
 }
@@ -162,13 +132,25 @@ pub async fn handle_stream_events(mut stream_rx: UnboundedReceiver<MessageEvent>
             let xmtp_opt = XMTP_STATE.lock().await;
             let xmtp = xmtp_opt.as_ref().expect("xmtp is none as option here?");
             let message = xmtp.get_message(&event.message_id);
-            let msg = utilities::get_msg(message).expect("failed to convert message to msg");
+            println!(
+                "GOT MESSAGE: {:?}
+                *
+                *
+                *
+                *
+                *
+                *
+                *",
+                message
+            );
+            // let msg = utilities::get_msg(message).expect("failed to convert message to msg");
+
             // A delay is needed because sometimes the message event from stream
             // arrives faster than the message_id is added to the Outbox
             // Outbox message is removed by message_id
-            let _ = tokio::task::spawn_blocking(move || Duration::from_millis(50)).await;
-            channel_state.messages.write().push(msg);
-
+            // let _ = tokio::task::spawn_blocking(move || Duration::from_millis(50)).await;
+            // channel_state.messages.write().push(msg);
+            let result = utilities::handle_incoming_message(message).await;
             let index = channel_state
                 .outbox_messages
                 .peek()
@@ -178,6 +160,17 @@ pub async fn handle_stream_events(mut stream_rx: UnboundedReceiver<MessageEvent>
             if let Some(i) = index {
                 channel_state.outbox_messages.write().remove(i);
             }
+            // let mut outbox_reactions = channel_state.outbox_reactions.peek().clone();
+            // if let Some(reactions) = channel_state.outbox_reactions.peek().get(&event.message_id) {
+            //     let index = reactions
+            //         .iter()
+            //         .position(|reaction| *reaction.reference == event.message_id);
+            //     if let Some(i) = index {
+            //         if let Some(reactions_list) = outbox_reactions.get_mut(&event.message_id) {
+            //             reactions_list.remove(i);
+            //         }
+            //     }
+            // }
         }
     }
 }

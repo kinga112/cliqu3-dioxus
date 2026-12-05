@@ -1,29 +1,26 @@
-use crate::modules::docs::db::DB;
-use crate::modules::docs::db::ServerMetadata;
-use crate::modules::xmtp::xmtp::XmtpHandler;
-use crate::smart_contract;
-use crate::state::data_types::user::AuthState;
-use crate::state::data_types::user::MemberProfile;
-use crate::state::data_types::user::User;
-use crate::state::saved_state::SAVED_STATE_HANDLER;
-use crate::state::saved_state::SavedAppState;
-use crate::state::saved_state::SavedStateHandler;
-use crate::{config, modules::xmtp::xmtp::XMTP_STATE};
-// use crate modules::docs::db::ServerDocs;
-// use crate call::handler::CallHandler;
-// use create cache::Moka;
-use crate::modules::docs::db::ServerDocs;
+use crate::{
+    config,
+    modules::xmtp::xmtp::XMTP_STATE,
+    modules::{
+        docs::db::{DB, ServerDocs, ServerMetadata},
+        xmtp::xmtp::XmtpHandler,
+    },
+    smart_contract,
+    state::{
+        data_types::user::{AuthState, MemberProfile, User},
+        saved_state::{SAVED_STATE_HANDLER, SavedStateHandler},
+    },
+};
 use anyhow::{Error, Result};
-use dioxus::core::spawn;
-use dioxus::signals::ReadableExt;
-use dioxus::signals::Signal;
-use dioxus::signals::WritableExt;
+use dioxus::{
+    core::spawn,
+    signals::{Signal, WritableExt},
+};
 use keyring::Entry;
 use serde::{Deserialize, Serialize};
-use std::path;
-use std::sync::Arc;
+use std::{path, sync::Arc};
 
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, Clone)]
 pub enum Screen {
     Server,
     DirectMessages,
@@ -36,6 +33,7 @@ pub struct AppState {
     pub user: Signal<User>,
     pub servers: Signal<Vec<ServerMetadata>>,
     pub current_screen: Signal<Screen>,
+    pub modal_is_open: Signal<bool>,
 }
 
 impl AppState {
@@ -45,6 +43,7 @@ impl AppState {
             user: Signal::new(User::default()),
             servers: Signal::new(Vec::new()),
             current_screen: Signal::new(Screen::DirectMessages),
+            modal_is_open: Signal::new(false),
         }
     }
 
